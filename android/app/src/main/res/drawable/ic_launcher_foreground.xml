@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer Neon Violet-Cyan Gesture Energy Halo -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#38F6FF"
+        android:strokeWidth="2.4"
+        android:pathData="M54,47m-27,0a27,27 0,1 1,54 0a27,27 0,1 1,-54 0" />
+    <!-- Tilted Saturn/Cosmic Orbit Ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFCA4B"
+        android:strokeWidth="2.0"
+        android:pathData="M24,47a30,9.5 0,1 0,60 0a30,9.5 0,1 0,-60 0" />
+    <!-- Glowing Golden Star Core -->
+    <path
+        android:fillColor="#FF7A18"
+        android:pathData="M54,45m-10.5,0a10.5,10.5 0,1 1,21 0a10.5,10.5 0,1 1,-21 0" />
+    <path
+        android:fillColor="#FFF08A"
+        android:pathData="M54,45m-6.5,0a6.5,6.5 0,1 1,13 0a6.5,6.5 0,1 1,-13 0" />
+    <!-- Orbiting Planets -->
+    <path
+        android:fillColor="#2CE6FF"
+        android:pathData="M76,50m-4.0,0a4.0,4.0 0,1 1,8.0 0a4.0,4.0 0,1 1,-8.0 0" />
+    <path
+        android:fillColor="#FF5AE0"
+        android:pathData="M32,42m-3.2,0a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0" />
+    <!-- Stylized Holographic Hand cradling the Cosmos below -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#64FFDA"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M34,68 C38,77 45,81 54,81 C63,81 70,77 74,68" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#64FFDA"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M39,73 L35,62 M46,77 L44,64 M54,78 L54,63 M62,77 L64,64 M69,73 L73,62" />
+</vector>

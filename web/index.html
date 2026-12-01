@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>XREAL 星际手控宇宙 XR · 全手势独立版</title>
+    <link rel="stylesheet" href="css/xr-ui.css" />
+</head>
+<body>
+    <div id="xr-viewport">
+        <canvas id="gl-canvas"></canvas>
+        <div id="labels-layer"></div>
+        <div id="xr-reticle"></div>
+        <div id="sbs-divider"></div>
+    </div>
+
+    <!-- Real-time Spatial Feedback Toast -->
+    <div id="spatial-toast"></div>
+
+    <!-- Right-Side Dedicated Single-Hand Depth Zoom Rail (拉近 / 远离专用轨道) -->
+    <aside id="zoom-rail-panel" class="xr-panel" aria-label="空间远近调节">
+        <button id="zoom-in-btn" class="zoom-step-btn" title="拉近太阳系 (长按连续拉近)">
+            <span class="sym">＋</span>
+            <span>拉近</span>
+        </button>
+
+        <div id="zoom-track" title="捏合上下拖动：向上拉近微距，向下推远全景">
+            <div id="zoom-thumb">远近</div>
+        </div>
+
+        <button id="zoom-out-btn" class="zoom-step-btn" title="推远太阳系 (长按连续推远)">
+            <span class="sym">－</span>
+            <span>远离</span>
+        </button>
+
+        <div id="zoom-readout" class="zoom-readout">1.0x</div>
+    </aside>
+
+    <!-- Left Planet Close-Up Telemetry & Interactive Card -->
+    <section id="planet-card" class="xr-panel">
+        <div class="card-header">
+            <div class="card-title-group">
+                <span id="card-cn" class="card-cn">地球</span>
+                <span id="card-en" class="card-en">EARTH</span>
+            </div>
+            <button id="card-close-btn" class="card-close" title="返回全景">✕</button>
+        </div>
+        <p id="card-desc" class="card-desc"></p>
+        <div class="card-stats">
+            <div class="stat-box">
+                <div class="stat-label">赤道直径</div>
+                <div id="stat-dia" class="stat-val">--</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">运转周期</div>
+                <div id="stat-per" class="stat-val">--</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">表面温度</div>
+                <div id="stat-tmp" class="stat-val">--</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">表面重力</div>
+                <div id="stat-grv" class="stat-val">--</div>
+            </div>
+        </div>
+        <div class="card-actions">
+            <button id="btn-macro-zoom" class="xr-btn gold">🔍 贴脸微距</button>
+            <button id="btn-next-planet" class="xr-btn">🚀 下一颗</button>
+            <button id="btn-back-overview" class="xr-btn">🌌 返回全景</button>
+        </div>
+    </section>
+
+    <!-- XR Optical & Pocket Performance Settings Drawer -->
+    <section id="settings-drawer" class="xr-panel">
+        <div class="drawer-title">
+            <span>⚙️ XR 光学透视与裤兜温控调优</span>
+            <button id="drawer-close-btn" class="card-close" style="width:32px;height:32px;font-size:14px;">✕</button>
+        </div>
+
+        <div class="setting-row">
+            <label>
+                <span>星球背光面实体亮度 (防AR透明)</span>
+                <span id="val-night-fill">24%</span>
+            </label>
+            <input id="slider-night-fill" type="range" min="0.04" max="0.65" step="0.02" value="0.24" />
+        </div>
+
+        <div class="setting-row">
+            <label>
+                <span>🖐 穿球出屏距离 (负视差拉近到眼前手部)</span>
+                <span id="val-popout">185%</span>
+            </label>
+            <input id="slider-popout" type="range" min="1.0" max="3.2" step="0.05" value="1.85" />
+        </div>
+
+        <div class="setting-row">
+            <label>
+                <span>👁 双目立体体积感 (瞳距视差基线)</span>
+                <span id="val-stereo">115%</span>
+            </label>
+            <input id="slider-stereo" type="range" min="0.2" max="2.4" step="0.05" value="1.15" />
+        </div>
+
+        <button id="btn-quality-cycle" class="xr-btn">⚡ 均衡高刷 (1.6x 推荐)</button>
+        <button id="btn-sbs-ratio" class="xr-btn">📐 SBS比例: 原生3840x1080</button>
+        <button id="btn-audio-toggle" class="xr-btn">🔊 空间音效: 开</button>
+
+        <div class="setting-hint">
+            💡 <b>XREAL 光学融合提示</b>：默认纯黑 <code>#000000</code> 背景在 Micro-OLED 眼镜中完全不发光（100%透明融入现实）。电脑鼠标可用滚轮缩放、左键旋转、右键平移、数字键 <code>1-9</code> 秒切星球。
+        </div>
+    </section>
+
+    <!-- Compact Floating Orb Mode Bottom Trigger -->
+    <div id="compact-orb-banner" class="xr-panel">
+        <button id="btn-expand-orb" class="xr-btn gold">🔮 点击展开完整太阳系</button>
+        <button id="btn-compact-flare" class="xr-btn" style="display:none;">☀️ 脉冲耀斑</button>
+    </div>
+
+    <!-- Main HUD Overlay (Bottom operation rows moved to the VERY TOP!) -->
+    <div id="hud-root">
+        <!-- Top-Most Operation Dock: Gesture Switcher + Quick Planet Selector -->
+        <div class="bottom-dock">
+            <nav id="planet-bar" class="xr-panel planet-bar" aria-label="星球快捷锁定"></nav>
+
+            <div class="xr-panel control-strip">
+                <div class="mode-group" role="group" aria-label="单手拖拽功能切换">
+                    <button class="mode-btn active" data-mode="rotate">↻ 拖拽旋转</button>
+                    <button class="mode-btn dolly-highlight" data-mode="dolly">⇕ 拖拽拉近/远离</button>
+                    <button class="mode-btn" data-mode="pan">✥ 拖拽平移</button>
+                </div>
+
+                <button id="btn-pause" class="xr-btn">⏸ 暂停公转</button>
+                <button id="btn-speed" class="xr-btn">⏩ 速率 1x</button>
+                <button id="btn-shell" class="xr-btn" style="display:none;">🌐 球壳</button>
+                <button id="btn-orbits" class="xr-btn" style="display:none;">〰 轨道</button>
+                <button id="btn-labels" class="xr-btn active">🏷 标签</button>
+                <button id="btn-reset-view" class="xr-btn">🎯 复位</button>
+            </div>
+        </div>
+
+        <!-- Secondary Top Header & XR Mode Controls -->
+        <header class="top-bar">
+            <div class="xr-panel brand-pill">
+                <span class="orb-badge"></span>
+                <span class="brand-title">星际手控宇宙 XR</span>
+                <span class="brand-sub">XREAL 裸手全手势 6DoF</span>
+                <span id="fps-readout" class="fps-readout">60 FPS</span>
+            </div>
+
+            <div class="top-actions">
+                <button id="btn-orb-morph" class="xr-btn gold hide-in-min">🔮 收纳悬浮球</button>
+                <button id="btn-solar-flare" class="xr-btn gold hide-in-min" style="display:none;">☀️ 太阳耀斑</button>
+                <button id="btn-align" class="xr-btn hide-in-min">🪐 九星连珠</button>
+                <button id="btn-bg-mode" class="xr-btn active hide-in-min">🕶 XR纯黑透视</button>
+                <button id="btn-sbs" class="xr-btn gold hide-in-min" title="开启离轴负视差出屏双目3D（伸手穿过悬浮球）">🖐 真出屏SBS立体</button>
+                <button id="btn-settings" class="xr-btn compact-icon hide-in-min" title="XR光学与性能设置">⚙️</button>
+                <button id="btn-min-hud" class="xr-btn">👁 极简沉浸</button>
+            </div>
+        </header>
+    </div>
+
+    <script src="js/vendor/three.min.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/textures.js"></script>
+    <script src="js/shaders.js"></script>
+    <script src="js/solar-system.js"></script>
+    <script src="js/xr-controls.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/i18n.js"></script>
+</body>
+</html>

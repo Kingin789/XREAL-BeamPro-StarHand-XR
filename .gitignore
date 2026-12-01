@@ -1,0 +1,22 @@
+# Raw 3D / Video Source Archives (kept locally, excluded from Git)
+/raw_models/
+/地球素材/
+/web_online/
+/reports/
+/成功经验.txt
+
+# Compiled APKs & Release Archives (published via GitHub Releases)
+/*.apk
+/*.zip
+/dist/
+
+# Android / Gradle / Local IDE Caches
+/.gradle/
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+*.iml
+.idea/
+.DS_Store
+Thumbs.db

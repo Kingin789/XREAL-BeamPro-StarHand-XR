@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.xreal.starhandxr">
+
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.ACTIVITY_EMBEDDING" />
+    <uses-permission android:name="android.permission.REORDER_TASKS" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+
+    <queries>
+        <package android:name="com.universal.xrbase" />
+        <package android:name="com.xreal.evapro.nebula" />
+        <package android:name="ai.nreal.evapro.nebula" />
+        <package android:name="ai.nreal.nebula.mainland" />
+        <package android:name="ai.nreal.nebula.universal" />
+        <package android:name="ai.nreal.nebula" />
+        <package android:name="com.xreal.nebula" />
+        <package android:name="com.xreal.companion" />
+        <package android:name="com.xreal.air" />
+        <intent>
+            <action android:name="ai.nreal.nrsdk.network.type.server" />
+        </intent>
+        <intent>
+            <action android:name="ai.nreal.sparrow.util.action.ServiceReceiver" />
+        </intent>
+        <intent>
+            <action android:name="ai.nreal.sparrow.util.action.ClientReceiver" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="ai.nreal.intent.category.AR" />
+        </intent>
+    </queries>
+
+    <!-- Compatible with both standard phones and XREAL Spatial 6DoF + 21-Joint Bare-Hand MR -->
+    <uses-feature android:name="android.hardware.opengles.aep" android:required="false" />
+    <uses-feature android:glEsVersion="0x00030000" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+
+    <application
+        android:allowBackup="true"
+        android:allowAudioPlaybackCapture="true"
+        android:extractNativeLibs="true"
+        android:hardwareAccelerated="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:resizeableActivity="true"
+        android:theme="@style/Theme.XREALStarHandXR">
+
+        <uses-library
+            android:name="libOpenCL.so"
+            android:required="false" />
+        <uses-library
+            android:name="libcdsprpc.so"
+            android:required="false" />
+        <uses-native-library
+            android:name="libnr_api.xreal.so"
+            android:required="false" />
+
+        <!-- Isolated Provider Authority so com.xreal.starhandxr coexists cleanly with com.xreal.solarorb -->
+        <provider
+            android:name="com.xreal.glassesdisplayplugevent.provider.GlassesInitProvider"
+            android:authorities="com.xreal.starhandxr.glassesdisplayplugevent.provider"
+            android:directBootAware="true"
+            android:exported="false"
+            android:initOrder="100" />
+
+        <service
+            android:name="ai.nreal.protect.session.ProtectSessionService"
+            android:enabled="true"
+            android:exported="true"
+            android:process=":remote" />
+
+        <service
+            android:name="ai.nreal.sdk.MediaProjectionService"
+            android:enabled="true"
+            android:exported="true" />
+
+        <!-- NRSDK 2.2 Native AR Space MR App Metadata ("我的眼镜" recognizes & launches in full-FOV 3D MR!) -->
+        <meta-data
+            android:name="nreal_sdk"
+            android:value="true" />
+        <meta-data
+            android:name="com.nreal.supportDevices"
+            android:value="1|NrealLight|2|NrealAir" />
+        <meta-data
+            android:name="nr_features"
+            android:value="multiResume" />
+        <meta-data
+            android:name="android.allow_multiple_resumed_activities"
+            android:value="true" />
+        <meta-data
+            android:name="android.max_aspect"
+            android:value="4.0" />
+
+        <!-- Primary Launcher Activity (auto-routes to Native Hand-Gesture MR 3D in AR Space or WebGL on phone) -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:hardwareAccelerated="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.xreal.starhandxr.entry"
+            android:resizeableActivity="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|keyboard|keyboardHidden|navigation">
+
+            <layout
+                android:defaultWidth="1280dp"
+                android:defaultHeight="720dp"
+                android:gravity="center"
+                android:minWidth="420dp"
+                android:minHeight="300dp" />
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Explicit Entry Dispatcher Activity -->
+        <activity
+            android:name=".StarHandEntryActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.xreal.starhandxr.entry"
+            android:theme="@android:style/Theme.NoDisplay"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|keyboard|keyboardHidden|navigation" />
+
+        <!-- Phone Companion Controller Activity (Display 0) -->
+        <activity
+            android:name=".StarHandMrControlActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.xreal.starhandxr.phone"
+            android:resizeableActivity="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|keyboard|keyboardHidden|navigation" />
+
+        <!-- XREAL Air 2 Ultra Full-FOV 3840x1080 @ 72Hz Stereo 3D OpenGL ES 3.0 Bare-Hand Gesture Activity -->
+        <activity
+            android:name=".StarHandGlassActivity"
+            android:exported="true"
+            android:hardwareAccelerated="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity="com.xreal.starhandxr.glass"
+            android:screenOrientation="landscape"
+            android:resizeableActivity="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|keyboard|keyboardHidden|navigation" />
+
+    </application>
+</manifest>
